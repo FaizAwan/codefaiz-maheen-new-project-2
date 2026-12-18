@@ -7,6 +7,7 @@
 const form = document.getElementById('item-form');
 const nameInput = document.getElementById('item-name');
 const priceInput = document.getElementById('item-price');
+const categorySelect = document.getElementById('item-category');
 const hiddenId = document.getElementById('item-id');
 const listEl = document.getElementById('admin-list');
 
@@ -40,7 +41,7 @@ function renderList() {
         const li = document.createElement('li');
 
         const text = document.createElement('span');
-        text.textContent = `${item.name} - ₹${item.price.toFixed(2)}`;
+        text.textContent = `${item.name} - ₹${item.price.toFixed(2)} (${item.category})`;
         li.appendChild(text);
 
         const btnEdit = document.createElement('button');
@@ -66,6 +67,7 @@ function resetForm() {
     hiddenId.value = '';
     nameInput.value = '';
     priceInput.value = '';
+    categorySelect.value = '';
 }
 
 /**
@@ -75,7 +77,8 @@ form.addEventListener('submit', e => {
     e.preventDefault();
     const name = nameInput.value.trim();
     const price = parseFloat(priceInput.value);
-    if (!name || isNaN(price)) return;
+    const category = categorySelect.value;
+    if (!name || isNaN(price) || !category) return;
 
     const menu = getMenu();
 
@@ -85,13 +88,15 @@ form.addEventListener('submit', e => {
         if (idx !== -1) {
             menu[idx].name = name;
             menu[idx].price = price;
+            menu[idx].category = category;
         }
     } else {
         // Add new
         const newItem = {
             id: Date.now().toString(),
             name,
-            price
+            price,
+            category
         };
         menu.push(newItem);
     }
@@ -112,6 +117,7 @@ function editItem(id) {
     hiddenId.value = item.id;
     nameInput.value = item.name;
     priceInput.value = item.price;
+    categorySelect.value = item.category;
 }
 
 /**
