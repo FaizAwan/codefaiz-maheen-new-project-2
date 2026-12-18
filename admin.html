@@ -2,54 +2,54 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Foodie Express - Admin Panel</title>
-    <link rel="stylesheet" href="./css/style.css">
+    <title>Admin Panel - Food Delivery</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header>
-        <h1>Foodie Express - Admin</h1>
+        <h1>Admin Panel</h1>
         <nav>
-            <a href="./index.html">Home</a>
-            <a href="./menu.html">Menu</a>
-            <a href="./contact.html">Contact</a>
-            <a href="./admin.html">Admin</a>
+            <a href="index.html">Home</a> |
+            <a href="menu.html">Menu</a> |
+            <a href="contact.html">Contact</a>
         </nav>
     </header>
 
-    <main>
-        <h2>Manage Menu</h2>
-
+    <section>
+        <h2>Add / Edit Food Item</h2>
         <form id="item-form">
             <input type="hidden" id="item-id">
-            <div>
-                <label for="item-name">Dish Name</label>
+            <div class="form-group">
+                <label for="item-name">Name</label>
                 <input type="text" id="item-name" required>
             </div>
-            <div>
-                <label for="item-price">Price (₹)</label>
-                <input type="number" id="item-price" min="0" step="0.01" required>
+            <div class="form-group">
+                <label for="item-price">Price</label>
+                <input type="number" id="item-price" step="0.01" required>
             </div>
-            <div>
+            <div class="form-group">
                 <label for="item-category">Category</label>
                 <select id="item-category" required>
-                    <option value="">Select category</option>
-                    <option value="Spicy">Spicy</option>
-                    <option value="Sweet">Sweet</option>
-                    <option value="Drink">Drink</option>
-                    <option value="Fast Food">Fast Food</option>
+                    <option value="fast">Fast Food</option>
+                    <option value="sweet">Sweet</option>
+                    <option value="spicy">Spicy</option>
+                    <option value="drink">Drink</option>
                 </select>
             </div>
-            <button type="submit">Save Item</button>
+            <div class="form-group">
+                <label for="item-image">Image URL</label>
+                <input type="url" id="item-image" placeholder="https://example.com/image.jpg">
+            </div>
+            <button type="submit">Save</button>
+            <button type="button" id="reset-btn">Reset</button>
         </form>
+    </section>
 
-        <h3>Current Items</h3>
-        <ul id="admin-list" class="menu-list"></ul>
-    </main>
+    <section>
+        <h2>Current Items</h2>
+        <ul id="admin-list"></ul>
+    </section>
 
-    <footer>
-        <p>&copy; 2026 Foodie Express</p>
-    </footer>
-
-    <script src="./js/admin.js"></script>
+    <script src="js/admin.js"></script>
 </body>
 </html>

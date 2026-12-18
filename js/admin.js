@@ -1,94 +1,97 @@
-/**
- * Admin panel script.
- * Allows adding, editing, and deleting menu items.
- * Data is persisted in localStorage under the key 'foodMenu'.
- */
-
-const form = document.getElementById('item-form');
-const nameInput = document.getElementById('item-name');
-const priceInput = document.getElementById('item-price');
-const categorySelect = document.getElementById('item-category');
-const hiddenId = document.getElementById('item-id');
-const listEl = document.getElementById('admin-list');
-
-/**
- * Retrieve menu array from storage (or empty array).
- */
+/* Admin panel script – manages menu items stored in localStorage */
 function getMenu() {
-    return JSON.parse(localStorage.getItem('foodMenu')) || [];
+    const data = localStorage.getItem('foodMenu');
+    return data ? JSON.parse(data) : [];
 }
 
-/**
- * Save menu array to storage.
- */
 function setMenu(menu) {
     localStorage.setItem('foodMenu', JSON.stringify(menu));
 }
 
-/**
- * Render the list of items with Edit/Delete buttons.
- */
+/* Render the list of items in the admin view */
 function renderList() {
+    const list = document.getElementById('admin-list');
+    list.innerHTML = '';
     const menu = getMenu();
-    listEl.innerHTML = '';
-
-    if (menu.length === 0) {
-        listEl.innerHTML = '<li>No items added yet.</li>';
-        return;
-    }
 
     menu.forEach(item => {
         const li = document.createElement('li');
+        li.className = 'admin-item';
+        li.dataset.id = item.id;
 
-        const text = document.createElement('span');
-        text.textContent = `${item.name} - ₹${item.price.toFixed(2)} (${item.category})`;
-        li.appendChild(text);
+        const img = document.createElement('img');
+        img.src = item.image || 'https://via.placeholder.com/80';
+        img.alt = item.name;
+        img.className = 'admin-thumb';
 
-        const btnEdit = document.createElement('button');
-        btnEdit.textContent = 'Edit';
-        btnEdit.style.marginLeft = '0.8rem';
-        btnEdit.addEventListener('click', () => editItem(item.id));
-        li.appendChild(btnEdit);
+        const info = document.createElement('span');
+        info.textContent = `${item.name} – $${item.price.toFixed(2)} [${item.category}]`;
 
-        const btnDel = document.createElement('button');
-        btnDel.textContent = 'Delete';
-        btnDel.style.marginLeft = '0.5rem';
-        btnDel.addEventListener('click', () => deleteItem(item.id));
-        li.appendChild(btnDel);
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => editItem(item.id);
 
-        listEl.appendChild(li);
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteItem(item.id);
+
+        li.appendChild(img);
+        li.appendChild(info);
+        li.appendChild(editBtn);
+        li.appendChild(delBtn);
+        list.appendChild(li);
     });
 }
 
-/**
- * Reset form fields.
- */
+/* Reset the form to empty state */
 function resetForm() {
-    hiddenId.value = '';
-    nameInput.value = '';
-    priceInput.value = '';
-    categorySelect.value = '';
+    document.getElementById('item-id').value = '';
+    document.getElementById('item-name').value = '';
+    document.getElementById('item-price').value = '';
+    document.getElementById('item-category').value = 'fast';
+    document.getElementById('item-image').value = '';
 }
 
-/**
- * Add a new item or update existing one.
- */
-form.addEventListener('submit', e => {
+/* Edit an existing item */
+function editItem(id) {
+    const menu = getMenu();
+    const item = menu.find(i => i.id === id);
+    if (!item) return;
+
+    document.getElementById('item-id').value = item.id;
+    document.getElementById('item-name').value = item.name;
+    document.getElementById('item-price').value = item.price;
+    document.getElementById('item-category').value = item.category;
+    document.getElementById('item-image').value = item.image || '';
+}
+
+/* Delete an item */
+function deleteItem(id) {
+    let menu = getMenu();
+    menu = menu.filter(i => i.id !== id);
+    setMenu(menu);
+    renderList();
+}
+
+/* Handle form submission */
+document.getElementById('item-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    const name = nameInput.value.trim();
-    const price = parseFloat(priceInput.value);
-    const category = categorySelect.value;
-    if (!name || isNaN(price) || !category) return;
+
+    const idField = document.getElementById('item-id').value;
+    const name = document.getElementById('item-name').value.trim();
+    const price = parseFloat(document.getElementById('item-price').value);
+    const category = document.getElementById('item-category').value;
+    const image = document.getElementById('item-image').value.trim();
+
+    if (!name || isNaN(price)) return;
 
     const menu = getMenu();
 
-    if (hiddenId.value) {
+    if (idField) {
         // Update existing
-        const idx = menu.findIndex(i => i.id === hiddenId.value);
-        if (idx !== -1) {
-            menu[idx].name = name;
-            menu[idx].price = price;
-            menu[idx].category = category;
+        const idx = menu.findIndex(i => i.id === idField);
+        if (idx > -1) {
+            menu[idx] = { id: idField, name, price, category, image };
         }
     } else {
         // Add new
@@ -96,7 +99,8 @@ form.addEventListener('submit', e => {
             id: Date.now().toString(),
             name,
             price,
-            category
+            category,
+            image
         };
         menu.push(newItem);
     }
@@ -106,29 +110,8 @@ form.addEventListener('submit', e => {
     resetForm();
 });
 
-/**
- * Populate form for editing.
- */
-function editItem(id) {
-    const menu = getMenu();
-    const item = menu.find(i => i.id === id);
-    if (!item) return;
+/* Reset button */
+document.getElementById('reset-btn').addEventListener('click', resetForm);
 
-    hiddenId.value = item.id;
-    nameInput.value = item.name;
-    priceInput.value = item.price;
-    categorySelect.value = item.category;
-}
-
-/**
- * Delete an item.
- */
-function deleteItem(id) {
-    let menu = getMenu();
-    menu = menu.filter(i => i.id !== id);
-    setMenu(menu);
-    renderList();
-}
-
-// Initial render
-document.addEventListener('DOMContentLoaded', renderList);
+/* Initial render */
+renderList();

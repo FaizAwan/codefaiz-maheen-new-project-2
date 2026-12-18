@@ -1,39 +1,40 @@
-/**
- * Load menu items from localStorage and render them grouped by category.
- */
+/* Load menu items from localStorage and display them */
 function loadMenu() {
-    const menuList = document.getElementById('menu-list');
-    const items = JSON.parse(localStorage.getItem('foodMenu')) || [];
+    const list = document.getElementById('menu-list');
+    list.innerHTML = '';
+    const menu = JSON.parse(localStorage.getItem('foodMenu')) || [];
 
-    if (items.length === 0) {
-        menuList.innerHTML = '<li>No items available.</li>';
+    if (menu.length === 0) {
+        list.innerHTML = '<li>No items available. Please check back later.</li>';
         return;
     }
 
-    // Group items by category
-    const groups = {};
-    items.forEach(item => {
-        const cat = item.category || 'Other';
-        if (!groups[cat]) groups[cat] = [];
-        groups[cat].push(item);
-    });
+    menu.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'menu-item';
 
-    // Build HTML
-    menuList.innerHTML = '';
-    Object.keys(groups).sort().forEach(category => {
-        const headerLi = document.createElement('li');
-        headerLi.style.fontWeight = 'bold';
-        headerLi.textContent = category;
-        menuList.appendChild(headerLi);
+        const img = document.createElement('img');
+        img.src = item.image || 'https://via.placeholder.com/150';
+        img.alt = item.name;
+        img.className = 'menu-thumb';
 
-        groups[category].forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = `${item.name} - ₹${item.price.toFixed(2)}`;
-            li.style.paddingLeft = '1rem';
-            menuList.appendChild(li);
-        });
+        const name = document.createElement('h3');
+        name.textContent = item.name;
+
+        const price = document.createElement('p');
+        price.textContent = `$${item.price.toFixed(2)}`;
+
+        const cat = document.createElement('p');
+        cat.className = 'category';
+        cat.textContent = item.category;
+
+        li.appendChild(img);
+        li.appendChild(name);
+        li.appendChild(price);
+        li.appendChild(cat);
+        list.appendChild(li);
     });
 }
 
-// Initialize
+/* Run on page load */
 document.addEventListener('DOMContentLoaded', loadMenu);
